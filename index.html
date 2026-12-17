@@ -80,6 +80,7 @@ footer{text-align:center;padding:10px 16px 26px;font-size:13px;color:var(--soft)
 <h1>Jelajah Lapisan Atmosfer</h1><p class="note" style="margin:2px 0 0">Versi 4</p>
 <p>Putar Bumi, ketuk lapisan, dan lihat isinya: awan, pesawat, meteor, aurora, sampai satelit. Tekan tombol AR untuk menaruh Bumi di atas mejamu.</p>
 </header>
+<div id="wv" style="display:none;margin:0 max(4vw,16px);padding:12px 14px;border-radius:14px;background:#ffb066;color:#1a0f00;font-weight:500">Halaman ini terbuka di dalam aplikasi lain, jadi kamera dan AR bisa terblokir. <a id="wvA" style="color:#1a0f00;font-weight:800" href="intent://bbelaaa250-lgtm.github.io/ar-atmosfer/?v=4#Intent;scheme=https;package=com.android.chrome;end">Buka di Chrome</a></div>
 <main>
 <div>
 <div class="stage">
@@ -198,6 +199,7 @@ $('camFlip').onclick=()=>{facing=facing==='environment'?'user':'environment';sta
 $('camSize').oninput=e=>{const k=e.target.value/100;mv2.fieldOfView=(30/k).toFixed(1)+'deg'};
 
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){mv.autoRotate=false;$('spin').setAttribute('aria-pressed',false)}
+if(/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\/|MiuiBrowser|HeyTap|Snapchat|TikTok|musical_ly/i.test(navigator.userAgent)){$('wv').style.display='block';if(!/Android/i.test(navigator.userAgent))$('wvA').replaceWith('Buka tautan ini di Safari atau Chrome.')}
 intro();
 }
 </script>
