@@ -60,6 +60,16 @@ button:focus-visible,.hs:focus-visible{outline:3px solid var(--sun);outline-offs
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .primary{background:var(--sun);color:#1a0f00;border:0;border-radius:14px;min-height:48px;padding:10px 18px;font:700 16px Lexend,sans-serif;cursor:pointer}
 .note{font-size:13px;color:var(--soft)}
+#camBtn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#46f2a0;color:#03230f;border:0;border-radius:999px;padding:12px 22px;font:700 16px Lexend,sans-serif;box-shadow:0 6px 24px #46f2a066;cursor:pointer;display:none}
+#cam{position:fixed;inset:0;z-index:50;background:#000;display:none}
+#cam.on{display:block}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam model-viewer{position:absolute;inset:0;width:100%;height:100%;min-height:0;background:transparent}
+#cam .bar2{position:absolute;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:linear-gradient(transparent,#000c)}
+#cam .bar2 label{color:#fff;font-size:14px;flex:1 1 160px}
+#cam input[type=range]{width:100%;accent-color:#46f2a0}
+#cam .top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;color:#fff;font-size:14px;background:linear-gradient(#000c,transparent)}
+#camErr{position:absolute;inset:auto 16px 50% 16px;color:#fff;text-align:center;display:none}
 footer{text-align:center;padding:10px 16px 26px;font-size:13px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.st,.shoot,.hs{animation:none!important}}
 </style>
@@ -76,6 +86,7 @@ footer{text-align:center;padding:10px 16px 26px;font-size:13px;color:var(--soft)
 <model-viewer id="mv" src="atmosfer.glb" alt="Model 3D Bumi dengan lapisan atmosfer beserta awan, pesawat, meteor, aurora, ISS, dan satelit" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y" autoplay auto-rotate auto-rotate-delay="1500" rotation-per-second="12deg" camera-orbit="-135deg 68deg auto" interaction-prompt="none" shadow-intensity="0.6" exposure="0.95" tone-mapping="neutral">
 <button slot="ar-button" id="arBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>Lihat di mejamu (AR)</button>
 </model-viewer>
+<button id="camBtn">AR Kamera (semua HP)</button>
 </div>
 <div class="tools"><button id="play" aria-pressed="true">Animasi</button><button id="spin" aria-pressed="true">Putar</button><button id="home">Tampilan awal</button></div>
 <div class="tabs" id="tabs"></div>
@@ -85,6 +96,13 @@ footer{text-align:center;padding:10px 16px 26px;font-size:13px;color:var(--soft)
 <div id="view"></div>
 </div>
 </main>
+<div id="cam" role="dialog" aria-label="AR kamera">
+<video id="camV" playsinline muted autoplay></video>
+<model-viewer id="mv2" alt="Model Bumi berlapis atmosfer di atas tampilan kamera" camera-controls touch-action="none" autoplay interaction-prompt="none" exposure="1" tone-mapping="neutral" disable-tap></model-viewer>
+<div class="top">Arahkan kamera ke meja atau lantai. Seret untuk memutar Bumi, cubit untuk memperbesar.</div>
+<p id="camErr"></p>
+<div class="bar2"><label>Ukuran model<input type="range" id="camSize" min="60" max="160" value="100"></label><button class="btn" id="camFlip">Kamera depan/belakang</button><button class="primary" id="camClose">Tutup</button></div>
+</div>
 <footer>Ketebalan lapisan dan ukuran benda dibesarkan agar terlihat. Media pembelajaran Geografi kelas X.</footer>
 <script>
 {
@@ -166,7 +184,20 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)p
 $('play').onclick=()=>{const on=mv.paused;on?mv.play():mv.pause();$('play').setAttribute('aria-pressed',on)};
 $('spin').onclick=()=>{mv.autoRotate=!mv.autoRotate;$('spin').setAttribute('aria-pressed',mv.autoRotate)};
 $('home').onclick=()=>{focus(-1);if(mode==='exp')intro()};
-mv.addEventListener('ar-status',e=>{if(e.detail.status==='failed')alert('AR tidak didukung di perangkat ini. Model tetap bisa diputar di layar.')});
+mv.addEventListener('ar-status',e=>{if(e.detail.status==='failed')$('camBtn').style.display='block'});
+/* ---- AR kamera (semua HP) ---- */
+const cam=$('cam'),camV=$('camV'),mv2=$('mv2');let stream=null,facing='environment';
+const stopCam=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}};
+async function startCam(){stopCam();$('camErr').style.display='none';
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});camV.srcObject=stream;camV.style.transform=facing==='user'?'scaleX(-1)':''}
+  catch(e){$('camErr').textContent='Kamera tidak bisa dibuka. Izinkan akses kamera untuk situs ini di pengaturan browser, lalu coba lagi.';$('camErr').style.display='block'}}
+$('camBtn').onclick=async()=>{if(!mv2.src)mv2.src='atmosfer.glb';mv2.cameraOrbit='-135deg 68deg auto';cam.classList.add('on');await startCam()};
+$('camClose').onclick=()=>{stopCam();cam.classList.remove('on')};
+$('camFlip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCam()};
+$('camSize').oninput=e=>{const k=e.target.value/100;mv2.fieldOfView=(30/k).toFixed(1)+'deg'};
+mv.addEventListener('load',()=>{if(!mv.canActivateAR)$('camBtn').style.display='block'});
+setTimeout(()=>{if(!mv.canActivateAR)$('camBtn').style.display='block'},4000);
+
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){mv.autoRotate=false;$('spin').setAttribute('aria-pressed',false)}
 intro();
 }
