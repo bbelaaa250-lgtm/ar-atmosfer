@@ -30,7 +30,7 @@ model-viewer{width:100%;height:min(74vh,720px);min-height:380px;background:trans
 .hs.cur{background:var(--c);color:#06102a;font-weight:700}.hs.cur::before{background:#fff}
 .hs.good{animation:pop .6s}.hs.bad{animation:shake .45s}
 @keyframes pop{50%{transform:scale(1.35)}}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-#arBtn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--sun);color:#1a0f00;border:0;border-radius:999px;padding:12px 22px;font:700 16px Lexend,sans-serif;box-shadow:0 6px 24px #ffb06666;display:flex;gap:8px;align-items:center}
+#arBtn{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:var(--sun);color:#1a0f00;border:0;border-radius:999px;padding:12px 22px;font:700 16px Lexend,sans-serif;box-shadow:0 6px 24px #ffb06666;display:flex;gap:8px;align-items:center}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .tools button,.btn{background:#0b1433d0;color:#fff;border:1px solid #ffffff44;border-radius:12px;min-height:44px;padding:8px 12px;font:500 14px Lexend,sans-serif;cursor:pointer}
 .tools button[aria-pressed=true]{background:#fff;color:#06102a}
@@ -60,7 +60,7 @@ button:focus-visible,.hs:focus-visible{outline:3px solid var(--sun);outline-offs
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .primary{background:var(--sun);color:#1a0f00;border:0;border-radius:14px;min-height:48px;padding:10px 18px;font:700 16px Lexend,sans-serif;cursor:pointer}
 .note{font-size:13px;color:var(--soft)}
-#camBtn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#46f2a0;color:#03230f;border:0;border-radius:999px;padding:12px 22px;font:700 16px Lexend,sans-serif;box-shadow:0 6px 24px #46f2a066;cursor:pointer;display:none}
+#camBtn{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#46f2a0;color:#03230f;border:0;border-radius:999px;padding:12px 22px;font:700 16px Lexend,sans-serif;box-shadow:0 6px 24px #46f2a066;cursor:pointer;display:block;white-space:nowrap}
 #cam{position:fixed;inset:0;z-index:50;background:#000;display:none}
 #cam.on{display:block}
 #cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -69,7 +69,7 @@ button:focus-visible,.hs:focus-visible{outline:3px solid var(--sun);outline-offs
 #cam .bar2 label{color:#fff;font-size:14px;flex:1 1 160px}
 #cam input[type=range]{width:100%;accent-color:#46f2a0}
 #cam .top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;color:#fff;font-size:14px;background:linear-gradient(#000c,transparent)}
-#camErr{position:absolute;inset:auto 16px 50% 16px;color:#fff;text-align:center;display:none}
+#camErr{position:absolute;left:16px;right:16px;top:40%;color:#fff;text-align:center;display:none;background:#000b;padding:14px;border-radius:14px;z-index:2}
 footer{text-align:center;padding:10px 16px 26px;font-size:13px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.st,.shoot,.hs{animation:none!important}}
 </style>
@@ -77,13 +77,13 @@ footer{text-align:center;padding:10px 16px 26px;font-size:13px;color:var(--soft)
 <body>
 <div id="sky" aria-hidden="true"></div>
 <header>
-<h1>Jelajah Lapisan Atmosfer</h1>
+<h1>Jelajah Lapisan Atmosfer</h1><p class="note" style="margin:2px 0 0">Versi 4</p>
 <p>Putar Bumi, ketuk lapisan, dan lihat isinya: awan, pesawat, meteor, aurora, sampai satelit. Tekan tombol AR untuk menaruh Bumi di atas mejamu.</p>
 </header>
 <main>
 <div>
 <div class="stage">
-<model-viewer id="mv" src="atmosfer.glb" alt="Model 3D Bumi dengan lapisan atmosfer beserta awan, pesawat, meteor, aurora, ISS, dan satelit" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y" autoplay auto-rotate auto-rotate-delay="1500" rotation-per-second="12deg" camera-orbit="-135deg 68deg auto" interaction-prompt="none" shadow-intensity="0.6" exposure="0.95" tone-mapping="neutral">
+<model-viewer id="mv" src="atmosfer.glb?v=4" alt="Model 3D Bumi dengan lapisan atmosfer beserta awan, pesawat, meteor, aurora, ISS, dan satelit" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y" autoplay auto-rotate auto-rotate-delay="1500" rotation-per-second="12deg" camera-orbit="-135deg 68deg auto" interaction-prompt="none" shadow-intensity="0.6" exposure="0.95" tone-mapping="neutral">
 <button slot="ar-button" id="arBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>Lihat di mejamu (AR)</button>
 </model-viewer>
 <button id="camBtn">AR Kamera (semua HP)</button>
@@ -189,14 +189,13 @@ mv.addEventListener('ar-status',e=>{if(e.detail.status==='failed')$('camBtn').st
 const cam=$('cam'),camV=$('camV'),mv2=$('mv2');let stream=null,facing='environment';
 const stopCam=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}};
 async function startCam(){stopCam();$('camErr').style.display='none';
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});camV.srcObject=stream;camV.style.transform=facing==='user'?'scaleX(-1)':''}
-  catch(e){$('camErr').textContent='Kamera tidak bisa dibuka. Izinkan akses kamera untuk situs ini di pengaturan browser, lalu coba lagi.';$('camErr').style.display='block'}}
-$('camBtn').onclick=async()=>{if(!mv2.src)mv2.src='atmosfer.glb';mv2.cameraOrbit='-135deg 68deg auto';cam.classList.add('on');await startCam()};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('camErr').textContent='Browser ini tidak bisa membuka kamera. Buka tautan langsung di aplikasi Chrome (bukan dari dalam WhatsApp/Instagram).';$('camErr').style.display='block';return}
+  try{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false})}catch(e1){if(e1.name==='NotAllowedError')throw e1;stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}camV.play&&camV.play().catch(()=>{});camV.srcObject=stream;camV.style.transform=facing==='user'?'scaleX(-1)':''}
+  catch(e){$('camErr').textContent=(e&&e.name==='NotAllowedError'?'Akses kamera ditolak. Ketuk ikon gembok di samping alamat situs → Izin → Kamera → Izinkan, lalu coba lagi.':e&&e.name==='NotReadableError'?'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.':'Kamera tidak bisa dibuka ('+(e&&e.name||'galat')+').');$('camErr').style.display='block'}}
+$('camBtn').onclick=async()=>{if(!mv2.src)mv2.src='atmosfer.glb?v=4';mv2.cameraOrbit='-135deg 68deg auto';cam.classList.add('on');await startCam()};
 $('camClose').onclick=()=>{stopCam();cam.classList.remove('on')};
 $('camFlip').onclick=()=>{facing=facing==='environment'?'user':'environment';startCam()};
 $('camSize').oninput=e=>{const k=e.target.value/100;mv2.fieldOfView=(30/k).toFixed(1)+'deg'};
-mv.addEventListener('load',()=>{if(!mv.canActivateAR)$('camBtn').style.display='block'});
-setTimeout(()=>{if(!mv.canActivateAR)$('camBtn').style.display='block'},4000);
 
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){mv.autoRotate=false;$('spin').setAttribute('aria-pressed',false)}
 intro();
