@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR Lapisan Atmosfer</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#030817;color:#e8f0ff;font:16px/1.5 system-ui,sans-serif}
+header{padding:14px 16px}h1{margin:0;font-size:24px}p{margin:4px 0 0;color:#b9cbef;font-size:15px}
+model-viewer{width:100%;height:calc(100% - 190px);min-height:360px;background:radial-gradient(circle at 50% 45%,#13306b,#030817 70%);--poster-color:transparent}
+.hs{background:#0c1a33e6;color:#fff;border:1px solid #ffffff66;border-radius:999px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.hs.cur{background:#ffb066;color:#0c1a33;font-weight:700}
+#ar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#ffb066;color:#0c1a33;border:0;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:700}
+#info{padding:10px 16px;min-height:56px}
+</style></head><body>
+<header><h1>AR lapisan atmosfer</h1><p>Putar dan perbesar model. Ketuk nama lapisan. Tekan tombol di bawah untuk menaruh model di atas meja lewat kamera HP.</p></header>
+<model-viewer id="mv" src="atmosfer.glb" alt="Model 3D Bumi dengan lapisan atmosfer yang dipotong" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y" auto-rotate camera-orbit="-135deg 65deg auto" shadow-intensity="1" exposure="1.1">
+<button class="hs" slot="hotspot-0" data-position="-0.1491m 0.0484m 0.002m" data-normal="0m 0m -1m" data-i="0">Troposfer</button>
+<button class="hs" slot="hotspot-1" data-position="-0.1435m 0.0943m 0.002m" data-normal="0m 0m -1m" data-i="1">Stratosfer</button>
+<button class="hs" slot="hotspot-2" data-position="-0.1240m 0.1406m 0.002m" data-normal="0m 0m -1m" data-i="2">Mesosfer</button>
+<button class="hs" slot="hotspot-3" data-position="-0.0917m 0.1872m 0.002m" data-normal="0m 0m -1m" data-i="3">Termosfer</button>
+<button class="hs" slot="hotspot-4" data-position="-0.0444m 0.2328m 0.002m" data-normal="0m 0m -1m" data-i="4">Eksosfer</button>
+<button slot="ar-button" id="ar">Lihat di ruanganmu (AR)</button>
+</model-viewer>
+<div id="info">Ketuk label lapisan untuk melihat keterangannya.</div>
+<script>
+const I=["0–12 km · 15 °C → −56 °C · tempat terjadinya cuaca: awan, hujan, petir.","12–50 km · −56 °C → 0 °C · berisi lapisan ozon yang menyerap sinar UV.","50–85 km · 0 °C → −90 °C · lapisan terdingin, meteor terbakar di sini.","85–600 km · sampai >1.000 °C · ionosfer, aurora, dan orbit ISS.","600–10.000 km · hampir hampa · gas lepas ke angkasa, banyak satelit."];
+document.querySelectorAll('.hs').forEach(b=>b.onclick=()=>{document.querySelectorAll('.hs').forEach(x=>x.classList.remove('cur'));b.classList.add('cur');document.getElementById('info').innerHTML='<b>'+b.textContent+'</b>: '+I[b.dataset.i]});
+document.getElementById('mv').addEventListener('ar-status',e=>{if(e.detail.status==='failed')document.getElementById('info').textContent='AR tidak didukung di perangkat ini. Model tetap bisa diputar di layar.'});
+</script>
+</body></html>
